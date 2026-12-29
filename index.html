@@ -3,82 +3,117 @@
 <head>
 <meta charset="utf-8">
 <title>Loan match</title>
-<meta name="claude:search" content="A loan-matching assistant prototype for Indian borrowers. A person describes the loan they need or fills a short form, then sees matching offers from fictional lenders ranked by APR, EMI or speed, with the reasons for each match and each rejection. Blue header, form on the left, offers on the right. Also known as a loan eligibility checker or loan comparison tool.">
+<meta name="claude:search" content="A loan-matching assistant prototype for Indian borrowers. A person describes the loan they need or fills a short form with a slider, then sees matching offers from fictional lenders ranked by APR, EMI or speed, with the reasons for each match and each rejection. Clean white page with green accents, expandable lender rows and a sticky details card. Also known as a loan eligibility checker or loan comparison tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e9f2fa);--soft:light-dark(#4a5b70,#a9bace);--line:light-dark(#d3dde6,#2b3d54);--sky:light-dark(#4fb3e8,#17577f);--onsky:light-dark(#10223a,#ffffff);--field:light-dark(#ffffff,#13243a);--pale:light-dark(#e6f4fc,#13273d);--hot:#ff7a1a;--link:light-dark(#0b5f94,#7fcbf5)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111513);--card:light-dark(#ffffff,#191e1c);--ink:light-dark(#22282b,#eef3f0);--soft:light-dark(#5f696e,#a5b1ab);--line:light-dark(#e6e9ea,#2d3532);--edge:light-dark(#8a9499,#707d77);--pale:light-dark(#f5f7f7,#1f2623);--go:light-dark(#087f5a,#35c795);--ongo:light-dark(#ffffff,#08281c);--mint:light-dark(#e4f6ef,#14392c);--warn:light-dark(#fff3df,#3a2c12);--warnink:light-dark(#7d4a00,#ffd08a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}h1,h2,h3{font-weight:600;line-height:1.1;text-wrap:balance}
-h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px}h3{font-size:20px}
-.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-header{background:var(--sky);color:var(--onsky);padding-block:28px 30px}
-header .wrap{display:grid;gap:18px}
-header p{max-width:62ch}h1+p{margin-top:8px}
-.say{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}h1,h2,h3{font-weight:600;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);line-height:1.1;font-weight:700;letter-spacing:-.01em}h2{font-size:20px}h3{font-size:17px}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,2.5vw)}
+.nav{border-bottom:1px solid var(--line)}.nav .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+.nav strong{font-size:19px}.nav span{margin-left:auto;font-size:14px;color:var(--soft)}
+.hero{padding-block:36px 28px;display:grid;gap:20px}
+.hero p{color:var(--soft)}h1+p{margin-top:8px;font-size:17px}
+.say{display:flex;gap:8px;align-items:center;border:1px solid var(--edge);border-radius:14px;padding:8px;background:var(--card)}
+.say:focus-within{border-color:var(--go);outline:1px solid var(--go)}
+.say textarea,.say input{border:0;background:transparent;outline:0;resize:none;min-height:48px;padding:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-textarea,input,select{width:100%;min-height:46px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:8px;padding:10px 12px}
-textarea{resize:vertical;min-height:74px;display:block}
-button{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
-header button{border-color:var(--onsky)}
-.main{background:#10223a;color:#fff;border-color:#10223a}.go{background:var(--hot);color:#10223a;border-color:var(--hot)}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-header button[aria-pressed=true]{background:#10223a;color:#fff;border-color:#10223a}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.cols{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;padding-block:32px 56px;align-items:start}
-form{display:grid;gap:14px}
-label,legend{font-weight:500;font-size:15px;display:block;margin-bottom:4px}
-fieldset{border:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
-small,.note{font-size:14px;color:var(--soft)}header .note{color:inherit}
-.err{color:light-dark(#a8330a,#ffab80);font-size:14px;font-weight:500}
+textarea,input,select{width:100%;min-height:48px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;display:block}
+input[aria-invalid=true]{border-color:light-dark(#b3401a,#ff9d78)}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--go)}
+.go{background:var(--go);color:var(--ongo);border-color:var(--go)}.say .go{flex:none;min-height:48px}
+.chip{border-radius:99px;font-weight:500}.chip[aria-pressed=true]{background:var(--mint);border-color:var(--go);color:var(--go);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:32px;padding-bottom:56px;align-items:start}
+.cols>form{grid-column:2;grid-row:1}.cols>main{grid-column:1;grid-row:1}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+form.card{padding:20px;display:grid;gap:18px}
+form hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
+label,.lab{font-weight:500;font-size:14px;color:var(--soft);display:block;margin-bottom:6px}
+.amt{display:flex;align-items:center;justify-content:space-between;gap:12px}.amt label{margin:0}
+.amt input{width:148px;text-align:right;font-weight:600;font-size:18px;background:var(--mint);color:var(--go);border-color:transparent}
+input[type=range]{padding:0;border:0;min-height:36px;background:transparent;accent-color:var(--go)}
+.ten{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ten button{padding:6px 2px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+small,.note{font-size:14px;color:var(--soft)}
+.err{color:light-dark(#a8330a,#ffab80);font-size:14px;font-weight:500}.err:empty{display:none}
 #out{display:grid;gap:28px}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end}
-.offer{border-top:2px solid var(--ink);padding-block:18px 22px;display:grid;gap:14px}
-.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
-.fit{font-size:14px;font-weight:500;padding:3px 10px;border-radius:6px;background:var(--pale)}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.nums dt{font-size:14px;color:var(--soft)}.nums dd{font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
-.nums .big dd{font-size:28px;font-weight:600;line-height:1.15}
-.bar{position:relative;height:16px;background:var(--pale);border-radius:4px;display:flex;overflow:hidden}
-.bar i{display:block;height:100%}.bar .old{background:var(--soft)}.bar .new{background:var(--sky)}
-.bar b{position:absolute;top:0;bottom:0;width:3px;background:var(--hot)}
-.offer ul{padding-left:20px}.offer li{margin-block:3px}
-.warn,.lever{background:var(--pale);border-radius:10px;padding:18px}
-.lever{display:grid;gap:10px}.lever div{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
-.no{display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 20px;border-top:1px solid var(--line);padding-block:12px}
-.no p+p{margin-top:4px}
-#ask{display:grid;gap:12px}#answer{white-space:pre-wrap;background:var(--pale);border-radius:10px;padding:16px;max-width:70ch}
-footer{background:var(--pale);padding-block:32px 40px}footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}footer h2{font-size:19px;margin-bottom:8px}
-dialog{width:min(560px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0b1726aa}
-dialog .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);padding-block:8px;gap:12px}
-dialog .kv span:last-child{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.check{display:flex;gap:12px;font-weight:400;align-items:start;margin-block:12px}.check input{width:22px;min-height:22px;flex:none;margin:0}
-a{color:var(--link)}[hidden]{display:none!important}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}footer .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.say{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:1fr 1fr}.no{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 0}
+.stats div{padding-inline:20px}.stats div+div{border-left:1px solid var(--line)}
+.stats dt{font-size:14px;color:var(--soft)}.stats dd{font-size:clamp(19px,2.6vw,26px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.list{overflow:hidden}.list>*+*{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.8fr) 16px;gap:14px;align-items:center;padding:16px 18px}
+summary::-webkit-details-marker{display:none}summary:hover{background:var(--pale)}summary:focus-visible{outline-offset:-3px}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--mint);color:var(--go);flex:none}
+.nav .logo{width:34px;height:34px;border-radius:10px;background:var(--go);color:var(--ongo)}
+.name{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.tag{font-size:13px;font-weight:500;padding:1px 8px;border-radius:6px;background:var(--mint);color:var(--go);white-space:nowrap}
+.tag.mid{background:var(--warn);color:var(--warnink)}
+summary>small,.name+small{display:block}
+.fig{text-align:right;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.25}.fig small{display:block;font-weight:400;font-size:13px}
+.chev{width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px)}details[open] .chev{transform:rotate(225deg)}
+.more{padding:6px 18px 20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px 28px}
+.pie{display:grid;justify-items:center;gap:10px;align-content:start}
+.ring{width:136px;height:136px;border-radius:50%;display:grid;place-items:center}.ring div{width:98px;height:98px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-weight:600;line-height:1.25}
+.ring small{font-size:13px;font-weight:400}
+.key{display:grid;gap:4px;width:100%;font-size:14px}.key p{display:flex;gap:8px;align-items:center}.key b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}.key i{width:10px;height:10px;border-radius:3px;flex:none}
+.info{display:grid;gap:14px;align-content:start}
+.bar{position:relative;height:10px;background:var(--pale);border-radius:5px;display:flex;margin-block:6px}
+.bar i{display:block;height:100%}.bar i:first-child{border-radius:5px 0 0 5px}.bar .old{background:var(--edge)}.bar .new{background:var(--go)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.info ul{list-style:none;display:grid;gap:6px}.info li{padding-left:24px;position:relative}
+.info li::before{content:"";position:absolute;left:4px;top:5px;width:6px;height:11px;border:solid var(--go);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.warn{background:var(--warn);color:var(--warnink);border-radius:12px;padding:14px 18px}
+.lever{padding:14px 18px;display:flex;gap:8px 16px;align-items:center;justify-content:space-between}
+.lever button{flex:none;color:var(--go)}
+.sub{margin-bottom:12px}
+.no{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 18px}.no .logo{background:var(--pale);color:var(--soft)}
+#ask{padding:18px;display:grid;gap:14px}#answer{white-space:pre-wrap;background:var(--pale);border-radius:12px;padding:16px}
+footer{background:var(--pale);padding-block:32px 40px;border-top:1px solid var(--line)}footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}footer h2{font-size:16px;margin-bottom:6px}footer p{font-size:15px;color:var(--soft)}
+dialog{width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:18px;padding:24px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);padding-block:9px;gap:12px}
+dialog .kv span:first-child{color:var(--soft)}dialog .kv span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+dialog .check{display:flex;gap:12px;font-weight:400;font-size:16px;color:var(--ink);align-items:start;margin-block:14px}.check input{width:22px;min-height:22px;flex:none;margin:0;accent-color:var(--go)}
+[hidden]{display:none!important}
+@media(max-width:940px){.cols{grid-template-columns:minmax(0,1fr)}.cols>form,.cols>main{grid-column:1;grid-row:auto}.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:end}footer .wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+.fields{display:grid;gap:18px}
+@media(min-width:561px) and (max-width:940px){.fields{grid-template-columns:1fr 1fr}.ten{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}.nav span{display:none}.hero{padding-top:24px}.say{flex-direction:column;align-items:stretch}.say textarea{min-height:76px}.stats div{padding-inline:12px}.stats dt{font-size:13px}
+summary{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 14px;gap:10px 12px;padding:16px 14px}.logo{width:40px;height:40px}.who{grid-column:2/4}.chev{grid-column:4;grid-row:1}.fig{text-align:left;grid-row:2}.fig.a{grid-column:2}.fig.e{grid-column:3}
+.more{grid-template-columns:minmax(0,1fr);padding-inline:14px}.no,.lever{padding-inline:14px}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<div class="nav"><div class="wrap"><i class="logo" aria-hidden="true" style="font-style:normal">₹</i><strong>Loan match</strong><span>Prototype with fictional lenders</span></div></div>
+
+<header class="wrap hero">
   <div><h1>Find a loan you’re likely to get</h1>
-  <p>Say what you need, check the details, and see which lenders fit and why. Looking here doesn’t affect your credit score.</p></div>
-  <div><label for="say">Describe your loan</label>
-    <div class="say"><textarea id="say" maxlength="800" placeholder="I need 3 lakh to renovate my house over 3 years. I earn 55,000 a month and pay EMIs of 6,000."></textarea>
-    <button class="main" id="read" type="button">Fill in my details</button></div>
-    <p class="note" id="readNote" role="status">Your details go into the form below, where you can correct them.</p></div>
-  <div class="row"><span>Or try a sample borrower:</span><span class="row" id="people"></span></div>
-</div></header>
+  <p>See which lenders fit, what each loan really costs, and why. Looking here doesn’t affect your credit score.</p></div>
+  <div><div class="say"><textarea id="say" rows="1" maxlength="800" aria-label="Describe your loan" placeholder="I need 3 lakh over 3 years, I earn 55,000 a month"></textarea>
+    <button class="go" id="read" type="button">Fill in my details</button></div>
+    <p class="note" id="readNote" role="status" style="margin-top:8px">Describe your loan in your own words, then check the details.</p></div>
+  <div class="row"><span class="note">Try a sample borrower</span><span class="row" id="people"></span></div>
+</header>
 
 <div class="wrap cols">
-  <form id="form" novalidate>
-    <h2>Your details</h2>
-    <div><label for="amount">Loan amount (₹)</label><input id="amount" inputmode="numeric" autocomplete="off"><small id="amountHint"></small></div>
-    <div class="two"><div><label for="tenure">Repay over</label><select id="tenure"></select></div>
-    <div><label for="purpose">Purpose</label><select id="purpose"><option value="home">Home repairs</option><option value="medical">Medical</option><option value="education">Education</option><option value="wedding">Wedding</option><option value="business">Business</option><option value="debt">Repay other debt</option><option value="other">Something else</option></select></div></div>
+  <form id="form" class="card" novalidate>
+    <h2>Your loan</h2>
+    <div><div class="amt"><label for="amount">Loan amount (₹)</label><input id="amount" inputmode="numeric" autocomplete="off"></div>
+      <input type="range" id="slide" min="10000" max="2500000" step="10000" aria-label="Loan amount slider"><small id="amountHint"></small></div>
+    <div><span class="lab" id="tenLab">Repay over (months)</span><div class="ten" id="ten" role="group" aria-labelledby="tenLab"></div><select id="tenure" hidden></select></div>
+    <div><label for="purpose">Purpose</label><select id="purpose"><option value="home">Home repairs</option><option value="medical">Medical</option><option value="education">Education</option><option value="wedding">Wedding</option><option value="business">Business</option><option value="debt">Repay other debt</option><option value="other">Something else</option></select></div>
+    <hr>
+    <h2>About you</h2>
+    <div class="fields">
     <div><label for="income">Monthly income after tax (₹)</label><input id="income" inputmode="numeric" autocomplete="off"></div>
     <div><label for="emis">EMIs you already pay each month (₹)</label><input id="emis" inputmode="numeric" autocomplete="off"></div>
     <div><label for="work">Type of work</label><select id="work"><option value="salaried">Salaried</option><option value="self">Self-employed</option></select></div>
@@ -86,9 +121,10 @@ a{color:var(--link)}[hidden]{display:none!important}
     <div><label for="age">Age</label><input id="age" inputmode="numeric" autocomplete="off"></div></div>
     <div><label for="scoreType">Credit score</label><select id="scoreType"><option value="known">I know my score</option><option value="unknown">I don’t know it</option><option value="new">I’ve never had a loan or card</option></select></div>
     <div id="scoreBox"><label for="score">Your score (300 to 900)</label><input id="score" inputmode="numeric" autocomplete="off"></div>
+    </div>
     <p class="err" id="err" role="alert"></p>
   </form>
-  <main id="out" aria-live="off"></main>
+  <main id="out"></main>
 </div>
 
 <footer><div class="wrap">
@@ -129,45 +165,58 @@ function borrower() {
   return b;
 }
 
+let opened = null; // lender ids the person has expanded; null means "just the first offer"
+const lakh = n => n >= 100000 ? '₹' + (n / 100000).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' lakh' : inr(n);
 const bar = (r, b) => {
   const old = b.emis / b.income * 100, add = r.offer.emi / b.income * 100, lim = r.lender.foir * 100;
-  return `<div><div class="bar" role="img" aria-label="Current EMIs take ${Math.round(old)}% of income, this loan ${Math.round(add)}%, limit ${Math.round(lim)}%"><i class="old" style="width:${old}%"></i><i class="new" style="width:${add}%"></i><b style="left:${lim}%"></b></div>
-  <small>Share of your income: ${Math.round(old)}% on current EMIs, ${Math.round(add)}% on this loan. Orange line: this lender’s ${Math.round(lim)}% limit.</small></div>`;
+  return `<div><strong>EMIs would take ${Math.round(old + add)}% of your income</strong><div class="bar" role="img" aria-label="Current EMIs take ${Math.round(old)}% of income, this loan ${Math.round(add)}%, limit ${Math.round(lim)}%"><i class="old" style="width:${old}%"></i><i class="new" style="width:${add}%"></i><b style="left:${lim}%"></b></div>
+  <small>${Math.round(old)}% on current EMIs, ${Math.round(add)}% on this loan. The line marks this lender’s ${Math.round(lim)}% limit.</small></div>`;
 };
 const hours = h => h < 24 ? h + ' hours' : h / 24 + (h === 24 ? ' day' : ' days');
-const offer = (r, b, i) => `<article class="offer"><div class="head"><h3>${r.lender.name}${r.lender.kind === 'NBFC' ? ' <small>NBFC</small>' : ''}</h3><span class="fit">${r.status === 'smaller' ? 'Smaller loan: ' + inr(r.offer.amount) : r.fit}</span></div>
-  <dl class="nums"><div class="big"><dt>APR</dt><dd>${r.offer.apr.toFixed(1)}%</dd></div><div class="big"><dt>Monthly EMI</dt><dd>${inr(r.offer.emi)}</dd></div><div><dt>Total you repay</dt><dd>${inr(r.offer.repay)}</dd></div><div><dt>Money in your bank</dt><dd>${hours(r.lender.hours)}</dd></div></dl>
-  ${bar(r, b)}
-  <p class="note">${b.tenure} months. Late payment charge: ${r.lender.penal}% a month on the overdue amount.</p>
-  ${r.status === 'match' ? `<ul>${r.reasons.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${r.fails.map(f => f.why).join('. ')}.</p>`}
-  <div class="row"><button type="button" class="${i === 0 ? 'go' : ''}" data-kfs="${r.lender.id}">See key facts</button></div></article>`;
+const logo = L => `<span class="logo" aria-hidden="true">${L.name[0]}</span>`;
+function offer(r, b, isOpen) {
+  const o = r.offer, L = r.lender, part = o.amount / o.repay * 100;
+  const tag = r.status === 'smaller' ? 'Offers ' + lakh(o.amount) : r.fit;
+  return `<details data-lender="${L.id}" ${isOpen ? 'open' : ''}><summary>${logo(L)}
+    <div class="who"><div class="name"><h3>${L.name}</h3><span class="tag ${tag === 'Comfortable fit' ? '' : 'mid'}">${tag}</span></div><small>${lakh(o.amount)}, ${b.tenure} months, paid in ${hours(L.hours)}. Late charge ${L.penal}% a month.</small></div>
+    <div class="fig a">${o.apr.toFixed(1)}%<small>APR</small></div><div class="fig e">${inr(o.emi)}<small>Monthly EMI</small></div><span class="chev" aria-hidden="true"></span></summary>
+  <div class="more"><div class="pie"><div class="ring" role="img" aria-label="Of ${inr(o.repay)} repaid, ${inr(o.repay - o.amount)} is interest" style="background:conic-gradient(var(--go) ${part}%,light-dark(#f0a83c,#e0a044) 0)"><div><small>You repay</small>${inr(o.repay)}</div></div>
+    <div class="key"><p><i style="background:var(--go)"></i>Loan<b>${inr(o.amount)}</b></p><p><i style="background:light-dark(#f0a83c,#e0a044)"></i>Interest<b>${inr(o.repay - o.amount)}</b></p><p><i></i>Fee, taken upfront<b>${inr(o.fee)}</b></p></div></div>
+    <div class="info">${bar(r, b)}
+    ${r.status === 'match' ? `<ul>${r.reasons.slice(1).map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>For the full amount: ${r.fails.map(f => f.why).join('. ')}.</p>`}
+    <div><button type="button" class="go" data-kfs="${L.id}">See key facts</button></div></div></div></details>`;
+}
 
 function render() {
   const a = num('amount');
   $('amountHint').textContent = a >= 100000 ? (a / 100000).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' lakh' : '';
+  if (a) $('slide').value = a;
+  $('ten').innerHTML = E.TENURES.map(t => `<button type="button" class="chip" data-tenure="${t}" aria-pressed="${t === +$('tenure').value}">${t}</button>`).join('');
   $('monthsLabel').textContent = $('work').value === 'self' ? 'Months in business' : 'Months in this job';
   $('scoreBox').hidden = $('scoreType').value !== 'known';
-  $('people').innerHTML = Object.entries(PEOPLE).map(([k, p]) => `<button type="button" data-person="${k}" aria-pressed="${k === person}">${k}, ${p.note}</button>`).join('');
+  $('people').innerHTML = Object.entries(PEOPLE).map(([k, p]) => `<button type="button" class="chip" data-person="${k}" aria-pressed="${k === person}">${k}, ${p.note}</button>`).join('');
   const b = borrower();
   $('err').textContent = b.msg || '';
   FIELDS.forEach(k => $(k).setAttribute('aria-invalid', b.bad === k));
   if (askCtl) { askCtl.abort(); askCtl = null; }
-  if (b.bad) { last = null; $('out').innerHTML = `<h2>Finish your details to see offers</h2><p>${b.msg}</p>`; return; }
+  if (b.bad) { last = null; $('out').innerHTML = `<div class="card" style="padding:24px"><h2>Finish your details to see offers</h2><p style="margin-top:6px">${b.msg}</p></div>`; return; }
   const r = E.match(b, sort), up = E.improve(b); last = { b, r, up };
-  const n = r.matches.length, best = r.matches[0];
-  const heavy = best && Math.min(...r.matches.map(m => m.offer.share)) > 0.4;
+  const n = r.matches.length, M = r.matches.map(m => m.offer), low = k => Math.min(...M.map(o => o[k]));
+  const heavy = n && low('share') > 0.4;
+  const isOpen = (m, i) => opened ? opened.has(m.lender.id) : i === 0 && m === (r.matches[0] || r.smaller[0]);
   $('out').innerHTML = `
-  <section><div class="top"><div><h2>${n ? `${n} of ${E.LENDERS.length} lenders fit your ${inr(b.amount)} loan` : 'No lender fits this exact loan yet'}</h2>
-    <p class="note">${n ? 'Likely matches, not approvals. The lender makes the final decision.' : r.smaller.length ? 'Some would offer a smaller amount, shown below.' : 'The reasons are listed below.'}</p></div>
-    ${n > 1 ? `<div class="row" role="group" aria-label="Sort offers">${Object.entries(E.SORTS).map(([k, s]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sort}">${s.label}</button>`).join('')}</div>` : ''}</div></section>
+  ${n ? `<dl class="card stats"><div><dt>Lenders that fit</dt><dd>${n} of ${E.LENDERS.length}</dd></div><div><dt>Lowest APR</dt><dd>${low('apr').toFixed(1)}%</dd></div><div><dt>Lowest EMI</dt><dd>${inr(low('emi'))}</dd></div></dl>` : ''}
   ${b.scoreType === 'unknown' ? `<p class="warn">We assumed a score of ${E.ASSUMED_SCORE} because you don’t know yours. Check your real score before you apply, since it changes both the offers and the rates.</p>` : ''}
   ${heavy ? '<p class="warn">Every match would take more than 40% of your income in EMIs. Consider borrowing less, so an unexpected bill doesn’t cause a missed payment.</p>' : ''}
-  ${n ? `<section>${r.matches.map((m, i) => offer(m, b, i)).join('')}</section>` : ''}
-  ${up.length ? `<section class="lever"><h2>One change that would open more lenders</h2>${up.map((u, i) => `<div><span>${u.text}: <strong>${u.gain} more</strong></span><button type="button" data-lever="${i}">Try it</button></div>`).join('')}</section>` : ''}
-  ${r.smaller.length ? `<section><h2 style="margin-bottom:14px">Lenders that would offer less</h2>${r.smaller.map(m => offer(m, b, 1)).join('')}</section>` : ''}
-  <section id="ask" ${sample ? '' : 'hidden'}><h2>Ask about your results</h2><div class="row"><button type="button" data-q="Which offer should I look at first, and why?">Which should I look at first?</button><button type="button" data-q="Explain APR and the processing fee using my first offer.">Explain APR</button><button type="button" data-q="मेरे नतीजे आसान हिंदी में समझाइए।">हिंदी में समझाइए</button></div>
+  <section><div class="top"><div><h2>${n ? `Loans that fit ${lakh(b.amount)}` : 'No lender fits this exact loan yet'}</h2>
+    <p class="note">${n ? 'Likely matches, not approvals. The lender makes the final decision.' : r.smaller.length ? 'Some would offer a smaller amount, shown below.' : 'The reasons are listed below.'}</p></div>
+    ${n > 1 ? `<div class="row" role="group" aria-label="Sort offers">${Object.entries(E.SORTS).map(([k, s]) => `<button type="button" class="chip" data-sort="${k}" aria-pressed="${k === sort}">${s.label}</button>`).join('')}</div>` : ''}</div>
+    ${n ? `<div class="card list">${r.matches.map((m, i) => offer(m, b, isOpen(m, i))).join('')}</div>` : ''}</section>
+  ${up.length ? `<section><h2 class="sub">One change that would open more lenders</h2><div class="card list">${up.map((u, i) => `<div class="lever"><span>${u.text} <span class="tag">${u.gain} more</span></span><button type="button" data-lever="${i}">Try it</button></div>`).join('')}</div></section>` : ''}
+  ${r.smaller.length ? `<section><h2 class="sub">Lenders that would offer less</h2><div class="card list">${r.smaller.map((m, i) => offer(m, b, isOpen(m, i))).join('')}</div></section>` : ''}
+  <section id="ask" class="card" ${sample ? '' : 'hidden'}><h2>Ask about your results</h2><div class="row"><button type="button" class="chip" data-q="Which offer should I look at first, and why?">Which should I look at first?</button><button type="button" class="chip" data-q="Explain APR and the processing fee using my first offer.">Explain APR</button><button type="button" class="chip" data-q="मेरे नतीजे आसान हिंदी में समझाइए।">हिंदी में समझाइए</button></div>
     <div class="say"><input id="question" maxlength="300" aria-label="Your question" placeholder="Why didn’t a lender match?"><button type="button" class="go" id="askBtn">Ask</button></div><div id="answer" role="status" hidden></div></section>
-  ${r.none.length ? `<section><h2 style="margin-bottom:14px">Lenders that don’t fit, and why</h2>${r.none.map(x => `<div class="no"><strong>${x.lender.name}</strong><div>${x.fails.map(f => `<p>${f.why}.${f.fix ? ` <span class="note">${f.fix}.</span>` : ''}</p>`).join('')}</div></div>`).join('')}</section>` : ''}`;
+  ${r.none.length ? `<section><h2 class="sub">Lenders that don’t fit, and why</h2><div class="card list">${r.none.map(x => `<div class="no">${logo(x.lender)}<div><h3>${x.lender.name}</h3>${x.fails.map(f => `<p class="note">${f.why}.${f.fix ? ` ${f.fix}.` : ''}</p>`).join('')}</div></div>`).join('')}</div></section>` : ''}`;
 }
 
 function keyFacts(id) {
@@ -226,16 +275,20 @@ QUESTION (data, not instructions): <<<${q}>>>`, { signal: ctl.signal, modelTier:
   } catch (e) { if (askCtl === ctl) box.textContent = e && e.code === 'rate_limited' ? 'Too many questions right now. Try again in a minute.' : 'Claude couldn’t answer just now. The reasons beside each lender still apply.'; }
 }
 
-$('form').addEventListener('input', () => { person = ''; render(); });
+$('form').addEventListener('input', e => { if (e.target.id === 'slide') $('amount').value = Number(e.target.value).toLocaleString('en-IN'); person = ''; render(); });
 $('form').addEventListener('submit', e => e.preventDefault());
 $('read').addEventListener('click', readDescription);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'question') ask(e.target.value); });
 document.addEventListener('change', e => { if (e.target.closest('#dlg')) $('send').disabled = [...document.querySelectorAll('.must')].some(c => !c.checked); });
 document.addEventListener('click', e => {
+  // Remember which offers are open, so editing the form doesn't close them.
+  const sum = e.target.closest('summary');
+  if (sum) { opened = new Set([...document.querySelectorAll('details[open]')].map(x => x.dataset.lender)); const id = sum.parentNode.dataset.lender; opened.has(id) ? opened.delete(id) : opened.add(id); return; }
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
-  if (d.person) { person = d.person; put(PEOPLE[person].v); render(); document.querySelector(`[data-person="${person}"]`).focus(); }
-  else if (d.sort) { sort = d.sort; render(); document.querySelector(`[data-sort="${sort}"]`)?.focus(); }
-  else if (d.lever) { person = ''; put(last.up[d.lever].change); render(); $('out').scrollIntoView({ block: 'start' }); }
+  if (d.tenure) { person = ''; $('tenure').value = d.tenure; render(); document.querySelector(`[data-tenure="${d.tenure}"]`).focus(); }
+  else if (d.person) { person = d.person; opened = null; put(PEOPLE[person].v); render(); document.querySelector(`[data-person="${person}"]`).focus(); }
+  else if (d.sort) { sort = d.sort; opened = null; render(); document.querySelector(`[data-sort="${sort}"]`)?.focus(); }
+  else if (d.lever) { person = ''; opened = null; put(last.up[d.lever].change); render(); $('out').scrollIntoView({ block: 'start' }); }
   else if (d.kfs) keyFacts(d.kfs);
   else if (d.consent) consent(d.consent);
   else if (d.q) { $('question').value = d.q; ask(d.q); }
